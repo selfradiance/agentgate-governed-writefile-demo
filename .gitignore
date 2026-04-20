@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.env
+
+demo/output/*
+!demo/output/.gitkeep
+!demo/output/identities/
+demo/output/identities/*
+!demo/output/identities/.gitkeep
+
+demo/governed-root/*
+!demo/governed-root/success/
+!demo/governed-root/failure/
+demo/governed-root/success/*
+!demo/governed-root/success/.gitkeep
+demo/governed-root/failure/*
+!demo/governed-root/failure/.gitkeep

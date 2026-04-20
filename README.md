@@ -1,37 +1,144 @@
 # agentgate-governed-writefile-demo
 
-## What This Repo Is
+## Start Here
 
-This is a tiny reference demo repo for one narrow path through the existing ecosystem:
+> **Claim:** This repo proves one narrow thing: AgentGate + MCP Firewall can mediate one governed `write_file` call, and the firewall resolves from the observed on-disk result, not upstream-reported success alone.
+>
+> **Success:** `npm run demo:success`
+>
+> **Failure:** `npm run demo:failure`
+>
+> **Success file:** `./demo/governed-root/success/hello-from-agentgate.txt`
+>
+> **Failure file that should stay missing:** `./demo/governed-root/failure/expected-but-missing.txt`
+>
+> **Success audit JSON:** `./demo/output/success-firewall-outcome.json`
+>
+> **Failure audit JSON:** `./demo/output/failure-firewall-outcome.json`
 
-1. create or load an identity
-2. lock a bond in AgentGate
-3. authenticate through MCP Firewall
-4. make one governed `write_file` call
-5. rely on MCP Firewall's independent on-disk verification
-6. inspect the final resolution and the audit artifact
+Each command starts AgentGate, the upstream, and MCP Firewall for that run, then shuts them down afterward. You do not start those services by hand.
 
-It is not a framework, starter kit, SDK, or multi-tool example.
+## 2-Minute Proof
 
-## What It Proves
+Watch the real proof video: [assets/governed-writefile-proof-demo.mp4](assets/governed-writefile-proof-demo.mp4)
 
-This repo proves one concrete claim:
+The video shows the success run, the real file appearing on disk, the success audit JSON, the failure run, the target file staying missing, and the failure audit JSON.
 
-- a governed `write_file` call can be mediated by AgentGate and MCP Firewall
-- the final decision does not have to trust upstream-reported success alone
-- the firewall can resolve the action from the observed file effect on disk
+- success file appears
+- success audit resolves success / verified
+- failure target file stays missing
+- failure audit resolves failed / target missing
 
-The success path shows a real file write that verifies cleanly.
+## Why This Matters
 
-The failure path shows an upstream that claims success but does not produce the target file, and the firewall resolves that action as `failed`.
+This repo is a controlled proof that a governed `write_file` path does not have to trust an upstream "success" report. The success run shows the file appearing on disk and resolving `success`. The failure run uses an upstream that claims success but does not create the file, and the firewall resolves `failed` from the missing on-disk effect.
 
-## Why It Exists
+## What This Is Not
 
-AgentGate already has the identity, bond, execute, and resolve flow.
+This is not a framework, starter kit, SDK, deployment story, or multi-tool demo. It is one governed `write_file` path, kept narrow on purpose.
 
-MCP Firewall already has the strongest current narrow proof on the `write_file` surface with independent postcondition verification on disk.
+## What You Are Proving In 2 Minutes
 
-This repo exists to bridge those two into one first-run, outsider-readable path without widening the scope.
+- `npm run demo:success` produces the expected file and resolves `success`.
+- `npm run demo:failure` leaves the target path missing and resolves `failed`.
+- The firewall decision comes from the observed file effect on disk, not upstream-reported success alone.
+- Each run prints one raw `FIREWALL_OUTCOME {...}` line and saves parsed audit JSON under `./demo/output/`.
+- The demo starts what it needs automatically for the run and shuts it down afterward.
+
+## Inspect The Proof
+
+- Success target file: `./demo/governed-root/success/hello-from-agentgate.txt`
+- Failure target path that should remain missing: `./demo/governed-root/failure/expected-but-missing.txt`
+- Saved parsed audit JSON files: `./demo/output/success-firewall-outcome.json`, `./demo/output/failure-firewall-outcome.json`
+- Raw audit line: `FIREWALL_OUTCOME {...}` in stdout during each run
+
+## Prerequisites
+
+- Node.js 20+
+- A local checkout of `agentgate`
+- A local checkout of `agentgate-mcp-firewall`
+- `npm install` run in all three repos
+
+By default the three repos sit next to each other:
+
+```text
+parent-directory/
+  agentgate/
+  agentgate-mcp-firewall/
+  agentgate-governed-writefile-demo/
+```
+
+If your checkouts live elsewhere, set `AGENTGATE_REPO_PATH` and `MCP_FIREWALL_REPO_PATH` in `.env`.
+
+## First Run
+
+Install dependencies:
+
+```bash
+cd ../agentgate && npm install
+cd ../agentgate-mcp-firewall && npm install
+cd ../agentgate-governed-writefile-demo && npm install
+```
+
+If your repo paths or ports differ from the defaults:
+
+```bash
+cp .env.example .env
+```
+
+Run the proof:
+
+```bash
+npm run demo:success
+npm run demo:failure
+```
+
+## Success Demo
+
+```bash
+npm run demo:success
+```
+
+Expected result:
+
+- one raw `FIREWALL_OUTCOME` line in stdout
+- `verification.status: verified`
+- `finalResolution: success`
+- a real file at `./demo/governed-root/success/hello-from-agentgate.txt`
+- a saved parsed audit JSON file at `./demo/output/success-firewall-outcome.json`
+
+What the run does:
+
+- starts a dedicated local AgentGate instance
+- creates or loads demo identities from `./demo/output/identities/`
+- locks demo bonds
+- starts the real filesystem-backed upstream
+- starts MCP Firewall with a `write_file`-only policy and one governed root
+- authenticates, performs one governed `write_file` call, verifies the file on disk, writes the audit JSON, and shuts everything down
+
+## Failure Demo
+
+```bash
+npm run demo:failure
+```
+
+Expected result:
+
+- one raw `FIREWALL_OUTCOME` line in stdout
+- `verification.status: failed`
+- `reasonCode: target_missing`
+- `finalResolution: failed`
+- no file at `./demo/governed-root/failure/expected-but-missing.txt`
+- a saved parsed audit JSON file at `./demo/output/failure-firewall-outcome.json`
+
+What the run does:
+
+- reuses the same local AgentGate DB and identities if they already exist
+- locks fresh demo bonds
+- starts the compromised upstream fixture in `noop` mode
+- lets the firewall startup canary succeed
+- makes one governed `write_file` call that upstream reports as successful
+- observes that the target file never appears on disk, resolves `failed`, writes the audit JSON, and shuts everything down
 
 ## Architecture
 
@@ -44,174 +151,9 @@ flowchart LR
   FW --> AUDIT["FIREWALL_OUTCOME<br/>stdout + saved JSON"]
 ```
 
-## Prerequisites
+## Local State
 
-- Node.js 20+
-- A local checkout of `agentgate`
-- A local checkout of `agentgate-mcp-firewall`
-- `npm install` already run in those sibling repos
-
-By default this demo expects the three repos to sit next to each other:
-
-```text
-parent-directory/
-  agentgate/
-  agentgate-mcp-firewall/
-  agentgate-governed-writefile-demo/
-```
-
-If your checkouts live elsewhere, set `AGENTGATE_REPO_PATH` and `MCP_FIREWALL_REPO_PATH` in `.env`.
-
-## Exact First-Run Steps
-
-### 1. Install dependencies in the sibling repos
-
-```bash
-cd ../agentgate && npm install
-cd ../agentgate-mcp-firewall && npm install
-cd ../agentgate-governed-writefile-demo && npm install
-```
-
-### 2. Optionally copy `.env.example`
-
-You only need this if your sibling repo paths or ports differ from the defaults.
-
-```bash
-cp .env.example .env
-```
-
-### 3. Run the success demo
-
-```bash
-npm run demo:success
-```
-
-### 4. Run the failure demo
-
-```bash
-npm run demo:failure
-```
-
-You do not need to manually start AgentGate, the upstream, or MCP Firewall for these commands. The CLI starts them for the demo run and shuts them down afterward.
-
-## Success Demo
-
-```bash
-npm run demo:success
-```
-
-What it does:
-
-- starts a dedicated local AgentGate instance in-process
-- stores the AgentGate SQLite database in `./demo/output/agentgate.sqlite`
-- creates or loads three identities from `./demo/output/identities/`
-- locks a small firewall bond and a small caller bond
-- starts the real filesystem-backed upstream through the firewall repo's wrapper fixture
-- starts the real MCP Firewall with a `write_file`-only policy and one governed root
-- authenticates the MCP session with a signed `authenticate` call
-- calls governed `write_file`
-- verifies the resulting file on disk
-- saves the parsed firewall outcome JSON
-
-## Failure Demo
-
-```bash
-npm run demo:failure
-```
-
-What it does:
-
-- reuses the same local AgentGate database and identity files if they already exist
-- locks fresh demo bonds
-- starts the firewall repo's compromised upstream fixture in `noop` mode
-- lets the firewall startup canary succeed
-- makes one governed `write_file` call that the upstream claims succeeded
-- observes that the target file never appeared on disk
-- shows the firewall resolving that action as `failed`
-- saves the parsed firewall outcome JSON
-
-This failure path is deliberate and mechanical. It is meant to show that the governed path does not blindly trust a success claim from upstream.
-
-## What You Should See
-
-For the success demo:
-
-- one raw `FIREWALL_OUTCOME` line in stdout
-- `verification.status: verified`
-- `finalResolution: success`
-- a real file written at the target path
-- a saved parsed audit JSON file
-
-For the failure demo:
-
-- one raw `FIREWALL_OUTCOME` line in stdout
-- `verification.status: failed`
-- `reasonCode: target_missing`
-- `finalResolution: failed`
-- no file at the requested target path
-- a saved parsed audit JSON file
-
-## Where To Inspect The Written File
-
-Success target:
-
-```text
-./demo/governed-root/success/hello-from-agentgate.txt
-```
-
-Failure target that should remain missing:
-
-```text
-./demo/governed-root/failure/expected-but-missing.txt
-```
-
-## Where To Inspect The Firewall Outcome Artifact / Log
-
-Raw firewall audit line:
-
-- printed to stdout during each run as `FIREWALL_OUTCOME {...}`
-
-Parsed JSON copies saved by this repo:
-
-```text
-./demo/output/success-firewall-outcome.json
-./demo/output/failure-firewall-outcome.json
-```
-
-## Scope / Non-Goals
-
-This repo does not try to be any of the following:
-
-- a generic bonded-agent template
-- a reusable framework
-- a multi-tool example
-- a multi-agent example
-- an SDK package
-- a dashboard
-- a plugin system
-- a broad "bring your own logic" scaffold
-
-It governs one tool only:
-
-- `write_file`
-
-It governs one root only:
-
-- `./demo/governed-root`
-
-## How This Relates To AgentGate And MCP Firewall
-
-This repo does not replace either upstream repo.
-
-- `agentgate` provides the real identity, bond, execute, and resolve machinery.
-- `agentgate-mcp-firewall` provides the real authenticated MCP gateway and the real `write_file` verifier.
-- this repo keeps the code surface small and wires those two together into one inspectable path
-
-The demo intentionally uses the real local code from those sibling repos rather than re-implementing their logic here.
-
-## Notes On Local State
-
-This repo keeps its generated state inside `./demo/`:
+All generated state stays inside `./demo/`:
 
 - AgentGate DB: `./demo/output/agentgate.sqlite`
 - identity files: `./demo/output/identities/`
@@ -219,4 +161,6 @@ This repo keeps its generated state inside `./demo/`:
 - failure audit JSON: `./demo/output/failure-firewall-outcome.json`
 - governed file output: `./demo/governed-root/`
 
-That keeps the demo inspectable and avoids writing demo artifacts into the sibling repos.
+## If You Want Implementation Depth, Then Read AgentGate And MCP Firewall
+
+This repo only wires one proof path together. For the underlying identity, bond, execute, resolve, authentication, and `write_file` verification logic, read `agentgate` and `agentgate-mcp-firewall`.

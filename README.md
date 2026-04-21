@@ -1,49 +1,46 @@
 # agentgate-governed-writefile-demo
 
+This repo is the smallest outsider-readable proof path through AgentGate + MCP Firewall for one governed `write_file` call. It shows that the firewall resolves from the observed on-disk result, not upstream-reported success alone, and leaves inspectable audit artifacts you can verify yourself.
+
+It exists as a narrow entry point into the ecosystem: one concrete proof path you can read, run, and inspect quickly. It is not a framework, SDK, starter kit, or general-purpose demo.
+
 ## Start Here
 
-> **Claim:** This repo proves one narrow thing: AgentGate + MCP Firewall can mediate one governed `write_file` call, and the firewall resolves from the observed on-disk result, not upstream-reported success alone.
->
-> **Success:** `npm run demo:success`
->
-> **Failure:** `npm run demo:failure`
->
-> **Success file:** `./demo/governed-root/success/hello-from-agentgate.txt`
->
-> **Failure file that should stay missing:** `./demo/governed-root/failure/expected-but-missing.txt`
->
-> **Success audit JSON:** `./demo/output/success-firewall-outcome.json`
->
-> **Failure audit JSON:** `./demo/output/failure-firewall-outcome.json`
+- Success run: `npm run demo:success`
+- Failure run: `npm run demo:failure`
+- Success file: `./demo/governed-root/success/hello-from-agentgate.txt`
+- Failure target that should stay missing: `./demo/governed-root/failure/expected-but-missing.txt`
+- Success audit JSON: `./demo/output/success-firewall-outcome.json`
+- Failure audit JSON: `./demo/output/failure-firewall-outcome.json`
 
 Each command starts AgentGate, the upstream, and MCP Firewall for that run, then shuts them down afterward. You do not start those services by hand.
 
-## 2-Minute Proof
+## Why This Repo Exists
 
-Watch the real proof video: [assets/governed-writefile-proof-demo.mp4](assets/governed-writefile-proof-demo.mp4)
+This repo exists to be the smallest concrete proof path through AgentGate + MCP Firewall for governed `write_file`. The success run proves the file really appears on disk and resolves `success`. The failure run proves an upstream can report success, the target can still stay missing, and the firewall will resolve `failed` from the missing on-disk effect.
 
-The video shows the success run, the real file appearing on disk, the success audit JSON, the failure run, the target file staying missing, and the failure audit JSON.
-
-- success file appears
-- success audit resolves success / verified
-- failure target file stays missing
-- failure audit resolves failed / target missing
-
-## Why This Matters
-
-This repo is a controlled proof that a governed `write_file` path does not have to trust an upstream "success" report. The success run shows the file appearing on disk and resolving `success`. The failure run uses an upstream that claims success but does not create the file, and the firewall resolves `failed` from the missing on-disk effect.
-
-## What This Is Not
-
-This is not a framework, starter kit, SDK, deployment story, or multi-tool demo. It is one governed `write_file` path, kept narrow on purpose.
-
-## What You Are Proving In 2 Minutes
+## What You Can Verify Quickly
 
 - `npm run demo:success` produces the expected file and resolves `success`.
 - `npm run demo:failure` leaves the target path missing and resolves `failed`.
 - The firewall decision comes from the observed file effect on disk, not upstream-reported success alone.
 - Each run prints one raw `FIREWALL_OUTCOME {...}` line and saves parsed audit JSON under `./demo/output/`.
 - The demo starts what it needs automatically for the run and shuts it down afterward.
+
+## Quick Proof After Setup
+
+Watch the real proof video: [assets/governed-writefile-proof-demo.mp4](assets/governed-writefile-proof-demo.mp4)
+
+The video shows the success run, the real file appearing on disk, the success audit JSON, the failure run, the target file staying missing, and the failure audit JSON.
+
+- success file appears
+- success audit resolves `success` / `verified`
+- failure target file stays missing
+- failure audit resolves `failed` / `target_missing`
+
+## What This Is Not
+
+This is not a framework, starter kit, SDK, deployment story, or multi-tool demo. It is one governed `write_file` proof path, kept narrow on purpose.
 
 ## Inspect The Proof
 
@@ -71,6 +68,8 @@ parent-directory/
 If your checkouts live elsewhere, set `AGENTGATE_REPO_PATH` and `MCP_FIREWALL_REPO_PATH` in `.env`.
 
 ## First Run
+
+Initial setup takes longer because you need sibling repo checkouts and `npm install` in all three repos. The proof run itself is the quick part.
 
 Install dependencies:
 

@@ -1,6 +1,6 @@
 # agentgate-governed-writefile-demo
 
-This repo is the smallest outsider-readable proof path through AgentGate + MCP Firewall for one governed `write_file` call. It shows that the firewall resolves from the observed on-disk result, not upstream-reported success alone, and leaves inspectable audit artifacts you can verify yourself.
+This repo is the smallest outsider-readable proof path through AgentGate + MCP Firewall for one governed `write_file` call. It proves one narrow thing: a governed `write_file` call can be bonded, forwarded, independently checked on disk, and resolved from observed effect instead of upstream self-report.
 
 It exists as a narrow entry point into the ecosystem: one concrete proof path you can read, run, and inspect quickly. It is not a framework, SDK, starter kit, or general-purpose demo.
 
@@ -41,6 +41,8 @@ The video shows the success run, the real file appearing on disk, the success au
 ## What This Is Not
 
 This is not a framework, starter kit, SDK, deployment story, or multi-tool demo. It is one governed `write_file` proof path, kept narrow on purpose.
+
+This does not prove general MCP security. It does not prove general agent safety. This does not verify arbitrary tools. This does not make upstream servers trustworthy.
 
 ## Inspect The Proof
 
@@ -160,6 +162,6 @@ All generated state stays inside `./demo/`:
 - failure audit JSON: `./demo/output/failure-firewall-outcome.json`
 - governed file output: `./demo/governed-root/`
 
-## If You Want Implementation Depth, Then Read AgentGate And MCP Firewall
+## If You Want Implementation Depth, Then Read MCP Firewall And AgentGate
 
-This repo only wires one proof path together. For the underlying identity, bond, execute, resolve, authentication, and `write_file` verification logic, read `agentgate` and `agentgate-mcp-firewall`.
+This repo only wires one proof path together. For the independent `write_file` effect verification, read `agentgate-mcp-firewall` next. For the underlying identity, bond, execute, resolve, and authentication logic, read `agentgate` after that.

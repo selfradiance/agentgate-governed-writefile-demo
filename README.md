@@ -165,3 +165,7 @@ All generated state stays inside `./demo/`:
 ## If You Want Implementation Depth, Then Read MCP Firewall And AgentGate
 
 This repo only wires one proof path together. For the independent `write_file` effect verification, read `agentgate-mcp-firewall` next. For the underlying identity, bond, execute, resolve, and authentication logic, read `agentgate` after that.
+
+## License
+
+MIT

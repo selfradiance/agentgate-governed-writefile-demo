@@ -2,6 +2,7 @@
   "name": "agentgate-governed-writefile-demo",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Tiny reference demo for one governed write_file path through AgentGate and MCP Firewall.",
   "engines": {

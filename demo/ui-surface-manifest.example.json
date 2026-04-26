@@ -1,0 +1,21 @@
+{
+  "surface": "notes/write_file",
+  "actions": [
+    {
+      "id": "notes.write_file.hello",
+      "human_label": "Write hello note",
+      "agent_description": "Write the demo note through the existing AgentGate-governed MCP Firewall write_file path.",
+      "required_authority": "AgentGate bond for one governed write_file call",
+      "allowed_paths": [
+        "./demo/governed-root/success/hello-from-agentgate.txt"
+      ],
+      "success_condition": "The target file exists on disk with the expected content and the firewall outcome resolves success.",
+      "verifier": "MCP Firewall independent filesystem verification",
+      "proof_source": {
+        "success": "./demo/output/success-firewall-outcome.json",
+        "failure": "./demo/output/failure-firewall-outcome.json",
+        "stdout": "FIREWALL_OUTCOME line emitted during the demo run"
+      }
+    }
+  ]
+}

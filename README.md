@@ -38,6 +38,16 @@ The video shows the success run, the real file appearing on disk, the success au
 - failure target file stays missing
 - failure audit resolves `failed` / `target_missing`
 
+## Agent-readable UI surface: buttons for humans, manifests for agents, proof for both
+
+A normal UI button tells a human what action is available. An agent-readable manifest tells an agent what action exists, what authority is required, what scope is allowed, and what counts as success.
+
+This repo includes a small example manifest at `./demo/ui-surface-manifest.example.json` for the existing notes `write_file` demo surface. It does not introduce a new protocol or UI framework. The manifest is only a presentation layer for the existing governed `write_file` proof.
+
+This does not add a new proof surface. It re-expresses the existing governed `write_file` proof as an agent-readable action manifest.
+
+Why this matters: future agent-native interfaces should not only expose actions; they should expose authority boundaries and verifiable success conditions. In this repo, the actual proof remains MCP Firewall's independent filesystem verification and AgentGate settlement.
+
 ## What This Is Not
 
 This is not a framework, starter kit, SDK, deployment story, or multi-tool demo. It is one governed `write_file` proof path, kept narrow on purpose.
